@@ -1,0 +1,9 @@
+# Views of NPCs turning as scripts turn them, in the format of views.txt; captured
+# as script-views.txt is (SCRIPTS=1 ENTITIES=1 bench/capture-reference.sh
+# reference/turn-views.txt). A map's views share one time, so a turn at another
+# time than script-views.txt's view of the same map needs a file of its own.
+# academy4_jaden_turn looks at Jaden (npc_fakePlayer1) from the front as academy4's
+# intro turns him toward Luke ("jaden turn": SET_DYAW 270 at yaw speed 90), 47,525
+# ms in: halfway between the frames that leave him at 292 and 275.5 degrees, from
+# 325 (16.5 degrees a frame, from 47,450 to 47,600).
+academy4  academy4_jaden_turn   -1480 -1110 720   5 90 0   47525
