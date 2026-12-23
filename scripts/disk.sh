@@ -13,18 +13,24 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 budget_mb=${SWJKJA_TARGET_BUDGET_MB:-3072}
-win_home=$(wslpath "$(cmd.exe /c 'echo %USERPROFILE%' 2>/dev/null | tr -d '\r')")
-work="$win_home/.swjkja"
+# The Windows folders exist only on a Windows PC (WSL).
+work=
+if command -v cmd.exe >/dev/null; then
+	win_home=$(wslpath "$(cmd.exe /c 'echo %USERPROFILE%' 2>/dev/null | tr -d '\r')")
+	work="$win_home/.swjkja"
+fi
 
 # name|path|what it is
-places=(
-	"Linux build|$ROOT/target|cargo output (WSL)"
+places=("Linux build|$ROOT/target|cargo output (Linux)")
+[ -z "$work" ] || places+=(
 	"Windows build|$work/target-msvc|cargo output (MSVC)"
 	"OpenJK reference|$work/openjk|benchmark reference engine (bench/build-openjk.sh)"
 	"OpenJK runtime|$work/openjk-home|benchmark config, logs, demos"
 	"Reference shots|$work/reference-shots|reference screenshots (bench/capture-reference.sh)"
 	"Comparisons|$work/ours|new renderer's views and compare/ composites"
 	"Image reference|$work/venv|Python + Pillow for image decoder comparisons"
+)
+places+=(
 	"OpenJK source|$HOME/.cache/swjkja-ref|pinned reference source (git clone)"
 	"local-ci logs|$HOME/.cache/local-ci/cmprssd/swjkja|one log per checked commit"
 )
@@ -61,13 +67,15 @@ case "${1:-status}" in
 	status) status ;;
 	prune)
 		prune_target "Linux build" "$ROOT/target" cargo
-		prune_target "Windows build" "$work/target-msvc" "$ROOT/scripts/cargo-msvc.sh"
+		[ -z "$work" ] || prune_target "Windows build" "$work/target-msvc" "$ROOT/scripts/cargo-msvc.sh"
 		;;
 	clean-all)
 		(cd "$ROOT" && cargo clean)
-		"$ROOT/scripts/cargo-msvc.sh" clean
-		rm -rf "$work/openjk-home" "$work/openjk-src" "$work/openjk-build" "$work/venv" \
-			"$work/reference-shots" "$work/ours" "$work/compare"
+		if [ -n "$work" ]; then
+			"$ROOT/scripts/cargo-msvc.sh" clean
+			rm -rf "$work/openjk-home" "$work/openjk-src" "$work/openjk-build" "$work/venv" \
+				"$work/reference-shots" "$work/ours" "$work/compare"
+		fi
 		rm -rf "$HOME/.cache/local-ci/cmprssd/swjkja"
 		status
 		;;
