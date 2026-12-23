@@ -217,7 +217,7 @@ def blocks(s):
                  f"(sources, tests and examples) plus {s['wgsl_lines']:,} lines of WGSL shaders, "
                  f"{s['tests']} tests. Each crate maps to one part of the original engine.")
     b["process"] = (f"So far: {s['decisions']['entries']} decision entries, {s['decisions']['owner']} "
-                    f"chosen by the owner, {s['decisions']['claude']} made by Claude for review.")
+                    f"chosen by the owner, {s['decisions']['claude']} made by Claude.")
     types = ", ".join(f"{n} {t}" for t, n in s["pr_types"].items())
     span = len(s["prs_per_day"])
     labels = ", ".join(f'"{day(d)}"' for d in s["prs_per_day"])
