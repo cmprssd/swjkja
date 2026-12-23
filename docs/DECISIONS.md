@@ -30,14 +30,14 @@ and why.
 - **Repository: cmprssd/swjkja. Toolchain: Rust on Windows (MSVC, real GPU) and on
   Linux (WSL).**
 
-## 2026-10-07: Reference source (decided by Claude, pending review)
+## 2026-10-07: Reference source (decided by Claude)
 
 The port follows OpenJK (github.com/JACoders/OpenJK) rather than the raw 2013 Raven
 release: it is the same code with years of crash and portability fixes, and its
 `code/` (single-player) and `codemp/` (multiplayer) trees map directly to the two
 halves of the game. The reference revision is recorded in ROADMAP.md.
 
-## 2026-10-07: Benchmark reference is OpenJK, not the retail executables (decided by Claude, pending review)
+## 2026-10-07: Benchmark reference is OpenJK, not the retail executables (decided by Claude)
 
 The retail `jamp.exe` crashes on every map load on the owner's PC (access violation
 at `jamp.exe+0x91666`, three times out of three, with or without bots): the Intel
@@ -51,7 +51,7 @@ Launching the retail executables directly also needs `SteamAppId=6020` in the
 environment, or Steam's copy protection stops them with "Application load error
 5:0000065434".
 
-## 2026-10-07: JPEG decoding is close, not bit-exact (decided by Claude, pending review)
+## 2026-10-07: JPEG decoding is close, not bit-exact (decided by Claude)
 
 Superseded on 2026-10-18 (below): JPEGs now decode as libjpeg 9a does.
 
@@ -62,7 +62,7 @@ engine. Not worth it: the original renders textures re-compressed to S3TC/DXT by
 default, which moves pixels far more than this. TGA and PNG decoding are exact.
 If screenshot comparisons ever trace a visible difference to JPEG decoding, revisit.
 
-## 2026-10-07: Shader parsing is split from resolving (decided by Claude, pending review)
+## 2026-10-07: Shader parsing is split from resolving (decided by Claude)
 
 The original parses a shader and loads its textures in one pass, failing the shader
 when a texture is missing. swjkja-shader only parses: it fails exactly where the
@@ -76,7 +76,7 @@ and `gfx/menus/radar/arrow_w`, recognised by a hash of their text). They change 
 those HUD elements look compared with the original; whether to keep them is a
 question for the renderer milestone.
 
-## 2026-10-07: Console follows OpenJK's command and cvar rules (decided by Claude, pending review)
+## 2026-10-07: Console follows OpenJK's command and cvar rules (decided by Claude)
 
 swjkja-console reproduces the command buffer, tokenizer, cvar flags and built-in
 commands of OpenJK, which are the retail rules plus fixes. Left out on purpose:
@@ -89,7 +89,7 @@ commands of OpenJK, which are the retail rules plus fixes. Left out on purpose:
 Single-player uses `helpUsObi` (default 0) to unlock cheat cvars and multiplayer
 `sv_cheats` (default 1, read-only, set by the server), as in the original.
 
-## 2026-10-07: Renderer stack (decided by Claude, pending review)
+## 2026-10-07: Renderer stack (decided by Claude)
 
 - **`ash` (Vulkan directly), not `wgpu`.** The owner chose Vulkan for speed; `ash`
   gives full control over memory, synchronisation and pipelines, with nothing in
@@ -102,7 +102,7 @@ Single-player uses `helpUsObi` (default 0) to unlock cheat cvars and multiplayer
 - **Tests render offscreen and read pixels back**, on the real GPU on Windows and on
   lavapipe (CPU) under WSL, so renderer tests need no window.
 
-## 2026-10-07: One unreadable value in patch stitching (decided by Claude, pending review)
+## 2026-10-07: One unreadable value in patch stitching (decided by Claude)
 
 When `R_StitchPatches` walks an edge backwards, it passes the LOD error at index
 `k + 1`; on the first step that is one past the end of the array, so the original
@@ -110,7 +110,7 @@ reads whatever memory follows. swjkja-world uses the entry at `k - 1` in that on
 (the value the code evidently meant) and `k + 1` everywhere else, as the original
 does. It only affects at what distance one inserted vertex row may be dropped.
 
-## 2026-10-07: Renderer conventions (decided by Claude, pending review)
+## 2026-10-07: Renderer conventions (decided by Claude)
 
 - **Reversed, infinite depth**: depth is `z_near / distance` (1 at the near plane,
   0 at infinity), compared with greater-or-equal. More precise than the original's
@@ -125,7 +125,7 @@ does. It only affects at what distance one inserted vertex row may be dropped.
 - **naga's y flip is off**: shaders work in Vulkan's clip space directly. A GPU test
   checks that up is at the top and left at the left.
 
-## 2026-10-10: "Faster than the original" is measured on the same camera path (decided by Claude, pending review)
+## 2026-10-10: "Faster than the original" is measured on the same camera path (decided by Claude)
 
 The reference's timedemo FPS includes bots, models, effects and HUD, which the new
 engine does not draw yet, and our per-view numbers are fixed views. To compare like
@@ -141,7 +141,7 @@ and cgame logic (light at r_drawentities 0) and presents to a window; the new
 renderer draws offscreen and waits for each frame before the next (no overlap of CPU
 and GPU work). The first favours us slightly, the second costs us.
 
-## 2026-10-10: Two frames in flight (decided by Claude, pending review)
+## 2026-10-10: Two frames in flight (decided by Claude)
 
 The renderer records a frame while the GPU draws the previous one (`FrameLoop`,
 `FRAMES_IN_FLIGHT = 2`), with a copy of every buffer a frame rewrites per slot. Two
@@ -153,7 +153,7 @@ the GPU runs the frames in order and the full barriers between them keep that
 correct. A retail-data test renders along the benchmark path and checks each frame
 equals the same frame rendered alone (it fails if the frames share one slot).
 
-## 2026-10-10: The map viewer's window (decided by Claude, pending review)
+## 2026-10-10: The map viewer's window (decided by Claude)
 
 - **`winit` 0.30 for the window and input, `ash-window` for the Vulkan surface.**
   The usual pure-Rust pair on Windows and Linux; 0.31 is still in beta.
@@ -172,7 +172,7 @@ equals the same frame rendered alone (it fails if the frames share one slot).
   forward follows the view, mouse at 0.11 degrees per count (`sensitivity` 5).
   The viewer starts at the first player start, eyes 36 units up.
 
-## 2026-10-10: Drawing straight into the window's image (decided by Claude, pending review)
+## 2026-10-10: Drawing straight into the window's image (decided by Claude)
 
 - **The target's colour is 8-bit BGRA** (was RGBA), the format Windows swapchains
   offer, so a frame can be drawn straight into a swapchain image with the same
@@ -188,7 +188,7 @@ equals the same frame rendered alone (it fails if the frames share one slot).
   leave out the 68-160 ms stall right after the window opens (in fullscreen, the
   mode switch). The original's timed demo starts seconds after its own mode switch.
 
-## 2026-10-10: The viewer's loading screen (decided by Claude, pending review)
+## 2026-10-10: The viewer's loading screen (decided by Claude)
 
 - **The map loads on its own thread**, so the window shows frames and handles
   events (moving, closing, Esc) from the start. The loading thread uploads to the
@@ -218,7 +218,7 @@ equals the same frame rendered alone (it fails if the frames share one slot).
 - **Asked: where to check them against the original?** mp/ffa5 (84 static models),
   a multiplayer map, so the existing capture tooling works.
 
-## 2026-10-10: How static models are drawn (decided by Claude, pending review)
+## 2026-10-10: How static models are drawn (decided by Claude)
 
 - **Baked into world space at load**: the models never move, so each placement's
   surfaces become triangle soups that join the world's materials, draw order and
@@ -253,7 +253,7 @@ equals the same frame rendered alone (it fails if the frames share one slot).
   `r_lodscale` 10 (multiplayer's is 5), prefers a fog that holds the whole model and
   lights the model at its cull point. Breakables come next, then racks and beacons.
 
-## 2026-10-10: Single-player spawn details (decided by Claude, pending review)
+## 2026-10-10: Single-player spawn details (decided by Claude)
 
 - **Skill 0 (easy)**, `g_spskill`'s default, for the spawnflags that leave entities
   out per skill (256, 512, 1024). The viewer has no skill setting yet; the reference
@@ -266,7 +266,7 @@ equals the same frame rendered alone (it fails if the frames share one slot).
   (`bench/reference/openjk-view.patch`), in first person so the player stays out of
   sight.
 
-## 2026-10-10: Single player's breakables (decided by Claude, pending review)
+## 2026-10-10: Single player's breakables (decided by Claude)
 
 - **Breakables join the static models**, baked into world space the same way: the
   game spawns them standing still, and until something damages or uses them they
@@ -292,7 +292,7 @@ equals the same frame rendered alone (it fails if the frames share one slot).
   person, around the eye, and one capture with NPCs free found t3_stamp's crates
   already broken.
 
-## 2026-10-10: Single player's racks, beacons and planted bombs (decided by Claude, pending review)
+## 2026-10-10: Single player's racks, beacons and planted bombs (decided by Claude)
 
 - **Racks draw their own model, whatever their "model" key says**, as the original
   does: `kejim/weaponsrack.md3` for a gun rack, `kejim/weaponsrung.md3` for an ammo
@@ -313,7 +313,7 @@ equals the same frame rendered alone (it fails if the frames share one slot).
   used; every retail one (10, on t2_wedge) has one. One without would draw its first
   frame (a beacon animates in the original).
 
-## 2026-10-10: Ghoul2 models, first for the racks' weapons (decided by Claude, pending review)
+## 2026-10-10: Ghoul2 models, first for the racks' weapons (decided by Claude)
 
 - **Ghoul2 meshes and skeletons load in `crates/model`** (`glm`, `gla`), checked like
   MD3s, and every retail `.glm` loads with its skeleton (a retail-data test). A mesh
@@ -334,7 +334,7 @@ equals the same frame rendered alone (it fails if the frames share one slot).
   items (first in the middle of its range). An ammo rack with a weapon and no ammo checked places a blaster at
   the rack's own height, as the original does (its height variable stays 0).
 
-## 2026-10-10: Single player's NPCs, as they spawn (decided by Claude, pending review)
+## 2026-10-10: Single player's NPCs, as they spawn (decided by Claude)
 
 - **Only the NPCs a map spawns by itself**: spawners without a "targetname" (245 on
   the retail single-player maps at the easiest skill). The others wait to be used,
@@ -353,7 +353,7 @@ equals the same frame rendered alone (it fails if the frames share one slot).
   mice), `NPC_Galak` (spawns nothing) and typeless `NPC_spawner`s (random NPCs; no
   retail map has one that spawns at load).
 
-## 2026-10-10: Single player's NPCs, drawn standing (decided by Claude, pending review)
+## 2026-10-10: Single player's NPCs, drawn standing (decided by Claude)
 
 - **NPCs are posed at the first frame of `BOTH_STAND1`**, the animation `NPC_Begin`
   starts them in, read from their skeleton's `animation.cfg`, not at frame 0: frame
@@ -373,7 +373,7 @@ equals the same frame rendered alone (it fails if the frames share one slot).
   not drawn.
 
 
-## 2026-10-11: Single player's NPCs hold their weapons (decided by Claude, pending review)
+## 2026-10-11: Single player's NPCs hold their weapons (decided by Claude)
 
 - **What an NPC holds is what it holds as it spawns**: its `.npc` block's "weapon",
   or, for none or a name the game does not know (`WP_BLASTER_RIFLE`), the weapon its
@@ -408,7 +408,7 @@ equals the same frame rendered alone (it fails if the frames share one slot).
   the look angles cgame turns the torso and head by (zero for a standing NPC facing
   ahead), and a saber's blade.
 
-## 2026-10-11: Single player's NPCs and "gravity" breakables dropped to the floor (decided by Claude, pending review)
+## 2026-10-11: Single player's NPCs and "gravity" breakables dropped to the floor (decided by Claude)
 
 - **Box traces against the map's brushes and the solid entities**
   (`crates/world/src/collision.rs`), as `CM_TraceThroughBrush` runs them: a box
@@ -437,7 +437,7 @@ equals the same frame rendered alone (it fails if the frames share one slot).
   placed: the note in the breakables entry above, that three hang 2000 units above
   any floor, was wrong (a `bespin/n_floor01` brush lies under all three).
 
-## 2026-10-11: Single player's NPCs at the frame the original reaches (decided by Claude, pending review)
+## 2026-10-11: Single player's NPCs at the frame the original reaches (decided by Claude)
 
 - **The reference captures pin the original's ghoul2 clock too**: with
   `cg_swjkjaTime` set, the client poses ghoul2 models at that time
@@ -480,7 +480,7 @@ equals the same frame rendered alone (it fails if the frames share one slot).
   the map's first view's time (every NPC view is at 12345 ms), the viewer at 0.
   Animating them as time passes is the next step.
 
-## 2026-10-11: Single player's NPCs posed every frame, skinned on the GPU (decided by Claude, pending review)
+## 2026-10-11: Single player's NPCs posed every frame, skinned on the GPU (decided by Claude)
 
 - **The renderer poses each NPC it draws at the frame's time**: per frame, each
   visible NPC's bones (its skeleton at the frames its animations reach, then each
@@ -504,7 +504,7 @@ equals the same frame rendered alone (it fails if the frames share one slot).
   load. Bounds and culling still use the load's pose; the sphere NPCs cull by
   does not depend on it.
 
-## 2026-10-11: Single player's NPCs blend between animations (decided by Claude, pending review)
+## 2026-10-11: Single player's NPCs blend between animations (decided by Claude)
 
 - **A part whose animation changes blends from where the one before had reached,
   over 100 ms** (`SETANIM_BLEND_DEFAULT`, which the idle's `NPC_SetAnim` and the
@@ -537,7 +537,7 @@ equals the same frame rendered alone (it fails if the frames share one slot).
   pose changes nothing. Their levels' bounds (the load pose's) are not used to
   cull them.
 
-## 2026-10-11: Brush entities drawn where they spawn (decided by Claude, pending review)
+## 2026-10-11: Brush entities drawn where they spawn (decided by Claude)
 
 - **The renderer draws the map's brush entities** (`bsp.models[1..]`) as the game
   spawns them (`swjkja_world::brush_entity`): func_door (at pos2 when it starts
@@ -558,7 +558,7 @@ equals the same frame rendered alone (it fails if the frames share one slot).
 - **Cost**: bench_world within main's spread (three runs of 600 frames on the
   changed views); load up to 0.2 s more on t3_stamp.
 
-## 2026-10-11: Brush entities draw their secondary models (decided by Claude, pending review)
+## 2026-10-11: Brush entities draw their secondary models (decided by Claude)
 
 - **A brush entity with a "model2" key also draws that model** at its origin and
   angles, after its brushes (`InitMover`, `InitBBrush`; cgame's `CG_Mover`), sent
@@ -581,7 +581,7 @@ equals the same frame rendered alone (it fails if the frames share one slot).
 - **Cost**: bench_world on these views and t3_stamp's within main's spread
   (three runs of 600 frames each).
 
-## 2026-10-14: Rotating brush entities turn at the view's time (decided by Claude, pending review)
+## 2026-10-14: Rotating brush entities turn at the view's time (decided by Claude)
 
 - **A func_rotating that turns is drawn at its angles at the view's time**:
   "speed" degrees a second (100 when 0) about yaw, roll (spawnflag 4) or pitch
@@ -621,7 +621,7 @@ equals the same frame rendered alone (it fails if the frames share one slot).
 - **Look targets (`SET_LOOK_TARGET`, heads turned toward Luke) are a follow-up PR.**
 - **New reference captures were approved** (game windows on the owner's PC).
 
-## 2026-10-15: Spawnscripts run, a server frame at a time (decided by Claude, pending review)
+## 2026-10-15: Spawnscripts run, a server frame at a time (decided by Claude)
 
 - **One timeline for every NPC** (`swjkja_world::script::timeline`): the game stepped
   frame by frame in the original's order, the NPC's movement frame (`Pmove`'s timers,
@@ -671,7 +671,7 @@ equals the same frame rendered alone (it fails if the frames share one slot).
   2, which turns the lumbar bones of NPCs whose legs and torso play different
   animations) is left for later, reusing the same bone overrides.
 
-## 2026-10-16: Look targets resolve to NPCs; the target's eyes as it stands (decided by Claude, pending review)
+## 2026-10-16: Look targets resolve to NPCs; the target's eyes as it stands (decided by Claude)
 
 - **A look target is the first NPC of that name** (`NPC_targetname`, ignoring case).
   Every retail look target (53 lookers on academy1, 2, 4 and 6, all at
@@ -697,7 +697,7 @@ equals the same frame rendered alone (it fails if the frames share one slot).
 - **New reference captures**: academy4_class and academy6_class (the same
   classroom view as academy2's); academy1_class already shows the teachers.
 
-## 2026-10-16: How the cinematic skeleton plays (decided by Claude, pending review)
+## 2026-10-16: How the cinematic skeleton plays (decided by Claude)
 
 - **The whole body switches skeletons**, as `G2API_SetAnimIndex` does: an
   animation from the cinematic file plays on the cinematic skeleton, any other on
@@ -727,7 +727,7 @@ equals the same frame rendered alone (it fails if the frames share one slot).
 - **Captures stand the player off NPCs** (a views file's tenth column): the old
   placement killed academy2's, 4's and 6's Luke.
 
-## 2026-10-16: How level scripts run (decided by Claude, pending review)
+## 2026-10-16: How level scripts run (decided by Claude)
 
 - **Script runners update before NPCs in each frame.** The original updates
   entities by number, which is not the map's entity order (academy2's intro runner
@@ -767,7 +767,7 @@ equals the same frame rendered alone (it fails if the frames share one slot).
 - **NPCs draw with their colour** (`shaderRGBA` = `customRGBA`, white by default),
   as cgame does; other models keep it zeroed.
 
-## 2026-10-16: What the replay leaves out (decided by Claude, pending review)
+## 2026-10-16: What the replay leaves out (decided by Claude)
 
 - **Other entities' spawn draws** (effects, breakables and the like) are left out:
   none of the academies' entities draw before their NPCs, but a map whose do would
@@ -791,7 +791,7 @@ equals the same frame rendered alone (it fails if the frames share one slot).
   `R_MarkFragments` chopping it onto the world's surfaces (`swjkja_world::mark`).
   Stencil and projected shadows (`cg_shadows` 2 and 3) are left out.
 
-## 2026-10-16: How shadows are laid (decided by Claude, pending review)
+## 2026-10-16: How shadows are laid (decided by Claude)
 
 - **A cinematic NPC's shadow comes from its eyes**, as the original's does: it reads
   the bolt numbered `rootBone`, and `rootBone` is a bone list number (0, the first
@@ -821,7 +821,7 @@ equals the same frame rendered alone (it fails if the frames share one slot).
   `SCRIPTS=1` to stop the game before his idle), whose pistol stance (`BOTH_STAND3`
   legs, `TORSO_WEAPONIDLE2` torso) turns about 30 degrees: 1.86 -> 0.82.
 
-## 2026-10-16: How the spine turns (decided by Claude, pending review)
+## 2026-10-16: How the spine turns (decided by Claude)
 
 - **The original's rule, as at `cg_motionBoneComp` 2**: when the legs' and the
   torso's animations differ (by name), the angles the "Motion" bolt faces (its -y,
@@ -854,7 +854,7 @@ equals the same frame rendered alone (it fails if the frames share one slot).
   takes it. Two captures of academy2, 4 and 6 now log the same animations; academy2
   1.61 -> 1.27, academy4 2.23 -> 1.40, academy6 2.45 -> 1.98.
 
-## 2026-10-17: Scripts' SET_MORELIGHT lights NPCs as the original does (decided by Claude, pending review)
+## 2026-10-17: Scripts' SET_MORELIGHT lights NPCs as the original does (decided by Claude)
 
 - **Found**: the academies' students were drawn darker than the original's because
   their spawnscripts set `SET_MORELIGHT`, which this renderer ignored. Modelled as
@@ -862,7 +862,7 @@ equals the same frame rendered alone (it fails if the frames share one slot).
   client's clock, as its look target's), and an NPC drawn while it is set gets 96
   of minimum ambient light instead of 32 (`RF_MORELIGHT`), clamped as before.
 
-## 2026-10-17: Doors NPCs stand in open as the map begins (decided by Claude, pending review)
+## 2026-10-17: Doors NPCs stand in open as the map begins (decided by Claude)
 
 - **What opens**: a single-player `func_door` that spawns a trigger an NPC can open
   (no "targetname" or "health"; not force-activated, toggled, locked, key-opened,
@@ -883,7 +883,7 @@ equals the same frame rendered alone (it fails if the frames share one slot).
   NPCs open has one); collision, which keeps it closed; touches by the player,
   by invisible NPCs (not drawn here) and by anything else; multiplayer's doors.
 
-## 2026-10-17: `run` and saber items modelled; kor1 kept out of the script views (decided by Claude, pending review)
+## 2026-10-17: `run` and saber items modelled; kor1 kept out of the script views (decided by Claude)
 
 - **`run` runs the named script in place**, in the same update, then the rest of
   the script that ran it (`CSequencer::ParseRun` routes it as a nested sequence;
@@ -907,8 +907,7 @@ equals the same frame rendered alone (it fails if the frames share one slot).
   42 of the 70 retail lines), each frame over the visible world surfaces, placed
   as `RB_DrawVerticalSurfaceSprites` places them (its random chart, seeds from each
   triangle's corners, `Q_rsqrt` steps), faded with distance from the view, swaying
-  at the view's time, lit by their vertices' blue. **Left out** (decided by Claude,
-  pending review): the oriented and effect kinds, wind (no weather system or wind
+  at the view's time, lit by their vertices' blue. **Left out** (decided by Claude): the oriented and effect kinds, wind (no weather system or wind
   cvars give any on the retail maps viewed), wind points, a fog pass over sprites
   in a fog volume, and sprites on brush entities' surfaces, models and deformed
   surfaces. (The range scale for other fields of view came later, below.)
@@ -919,13 +918,12 @@ equals the same frame rendered alone (it fails if the frames share one slot).
   while `cg_swjkjaTime` is set (a debugging capture logged the forward and origin
   it then has: the view's), and dpred_troopers was captured again; the new
   renderer draws the game's lean.
-- **Quads split along the top right to bottom left diagonal** (decided by Claude,
-  pending review): the lean makes a sprite's quad not flat, and the original draws
+- **Quads split along the top right to bottom left diagonal** (decided by Claude): the lean makes a sprite's quad not flat, and the original draws
   `GL_QUADS`, whose split is the driver's. The reference GPU's matches this
   diagonal (dpred_troopers 0.33 against 1.02 for the other one); another GPU may
   split the original's the other way.
 
-## 2026-10-17: Surface sprites' range scale, with a scripted camera's 90 degrees first (decided by Claude, pending review)
+## 2026-10-17: Surface sprites' range scale, with a scripted camera's 90 degrees first (decided by Claude)
 
 - **The range scale as the original's**: the first field of view that draws
   sprites, between 50 and 135 degrees, is the standard, and any other lengthens
@@ -938,7 +936,7 @@ equals the same frame rendered alone (it fails if the frames share one slot).
   A camera that zooms before sprites show, or never sees any, would set another
   standard; no reference view has one.
 
-## 2026-10-18: STARTINSOLID spawners keep their height; the client's clock starts after the intro frame (decided by Claude, pending review)
+## 2026-10-18: STARTINSOLID spawners keep their height; the client's clock starts after the intro frame (decided by Claude)
 
 - **An NPC whose spawner has STARTINSOLID (128) is not lifted out of the floor**
   (`NPC_Begin` runs `G_CheckInSolid` with fix only without it). It still falls onto
@@ -973,7 +971,7 @@ so what the views verify is what the viewer and benchmarks run. On a PC whose
 OpenGL gives the original 8 bits, its pictures differ from these by a level here
 and there.
 
-## 2026-10-19: Captures pin the snapshot's eye and movers' places to the view (decided by Claude, pending review)
+## 2026-10-19: Captures pin the snapshot's eye and movers' places to the view (decided by Claude)
 
 t3_stamp's intro camera never ends in a capture with the AI frozen, so the server
 sent only what the camera saw, and SP's cgame placed a moving mover at its real
@@ -984,7 +982,7 @@ draws it. The other way, modelling the camera's snapshot and the client's clock,
 would tie every scripted view to its cutscene. Captures taken before this were not
 taken again; one that showed a camera's entities may differ if taken again.
 
-## 2026-10-19: A sliding entity is linked where it is (decided by Claude, pending review)
+## 2026-10-19: A sliding entity is linked where it is (decided by Claude)
 
 A door opening was linked over its whole way, so the server sent it to a view that
 saw any of that way. The server relinks a mover where it is each frame
@@ -994,7 +992,7 @@ they are at the frame's time, once they have moved. yavin1's open door renders a
 before.
 
 
-## 2026-10-19: Captures pin every mover's angles to the view's time (decided by Claude, pending review)
+## 2026-10-19: Captures pin every mover's angles to the view's time (decided by Claude)
 
 The capture patch evaluated a mover's angles at the pinned time only when they turn
 at one speed (`TR_LINEAR`: the func_rotatings). A script's turn eases out
@@ -1004,7 +1002,7 @@ in the right place. Every mover's angles now take the pinned time, as their posi
 already did. The func_rotatings' captures are unchanged (the same time for them);
 no earlier view shows another turning mover.
 
-## 2026-10-19: A moved model keeps its scale and its "modelAngles" are left out of its turns (decided by Claude, pending review)
+## 2026-10-19: A moved model keeps its scale and its "modelAngles" are left out of its turns (decided by Claude)
 
 Once `move` makes a breakable a mover (`ET_MOVER`), the original draws it with
 `CG_Mover`, which drops its "modelscale"; and a brush entity's "model2" turns by its
@@ -1012,7 +1010,7 @@ entity's angles plus "modelAngles". Here a moved model keeps its scale, and a tu
 "model2" turns by its entity's angles alone. No reference view shows either
 (t3_hevil's ship is unscaled); retail maps were not surveyed for them.
 
-## 2026-10-19: What triggers and buttons start is pinned as the names they use (decided by Claude, pending review)
+## 2026-10-19: What triggers and buttons start is pinned as the names they use (decided by Claude)
 
 The elevators of t1_fatal and hoth2 rise when the player walks into a
 `trigger_multiple` (or presses use in one), which uses a script runner. The player
@@ -1025,7 +1023,7 @@ and a views file gives them in a map's first view's eleventh column. The other w
 modelling the player's box touching triggers along a path, waits for the player's
 movement (milestone 4); its touches would come to these same uses.
 
-## 2026-10-19: A used door closes after its wait; a use while it moves is left out (decided by Claude, pending review)
+## 2026-10-19: A used door closes after its wait; a use while it moves is left out (decided by Claude)
 
 Doors used by name (by a script's `use` or a pinned use) open, stand open "wait"
 seconds (2 when 0) and close again, as `Use_BinaryMover`, `Reached_BinaryMover` and
@@ -1035,7 +1033,7 @@ a use while the door moves (the original turns it back part of the way), a locke
 door's unlocking, and the targets a door uses as it moves (11 of the 101 retail
 doors a use opens have them). No reference view needs them yet.
 
-## 2026-10-19: A sky portal's scene is drawn as the original draws it; its entities wait (decided by Claude, pending review)
+## 2026-10-19: A sky portal's scene is drawn as the original draws it; its entities wait (decided by Claude)
 
 hevil_ship's sky was t3_hevil's `misc_skyportal`: the original draws the scene from
 the portal behind the view, every frame. This renderer now does the same, with a
@@ -1046,7 +1044,7 @@ what any retail map with a portal shows. Left for later: the entities the origin
 flags as in the portal (only yavin1's room holds one, a model no reference view
 shows), which need the game's trace from the portal.
 
-## 2026-10-19: Frames keep the last frame's colour without a global fog (decided by Claude, pending review)
+## 2026-10-19: Frames keep the last frame's colour without a global fog (decided by Claude)
 
 The original clears the colour only on a map with a global fog (to its colour) or
 with `r_fastsky`; otherwise a frame draws over the last one, which shows where a
@@ -1057,7 +1055,7 @@ keeps its last frame. `render_world` draws each view 10 times, as the capture ho
 a view still, so its pictures are the settled ones. The other way, clearing to black
 and drawing such pipes some other way, would match no view held still.
 
-## 2026-10-21: Rack goods spread with the replayed random numbers (decided by Claude, pending review)
+## 2026-10-21: Rack goods spread with the replayed random numbers (decided by Claude)
 
 - **Found**: a capture with `g_swjkjaRand` logged t2_dpred's draws to 2000 ms. Up
   to the ammo racks only two callers draw: the stormtroopers' coin flip and the
@@ -1132,7 +1130,7 @@ and drawing such pipes some other way, would match no view held still.
   many streaks fall that near is luck, so the rain test turns round from the same
   eye, out over the fogged air.
 
-## 2026-10-26: Voice lines play out a frame later than their length (decided by Claude, pending review)
+## 2026-10-26: Voice lines play out a frame later than their length (decided by Claude)
 
 - **Found**: a capture of academy4's intro with its script trace (`g_ICARUSDebug 4`)
   has five of its first six voice lines end a frame later than "the first frame
@@ -1161,7 +1159,7 @@ and drawing such pipes some other way, would match no view held still.
   (`d_npcfreeze 2`) turn NPCs as an unfrozen game does and complete their turns:
   turning needs no new capture mode.
 
-## 2026-10-26: How turns are drawn and aimed (decided by Claude, pending review)
+## 2026-10-26: How turns are drawn and aimed (decided by Claude)
 
 - **The legs are drawn at the view's yaw**, from snapshot to snapshot
   (`LerpAngle`). cgame's legs trail the view (by up to 60 degrees, catching up 10
@@ -1198,7 +1196,7 @@ and drawing such pipes some other way, would match no view held still.
   comes later; the walk and run animations are the next slice (academy3's Luke
   walks in a held `BOTH_CIN_1`).
 
-## 2026-10-27: How NPCs walk to their navgoals (decided by Claude, pending review)
+## 2026-10-27: How NPCs walk to their navgoals (decided by Claude)
 
 - **Found: a frozen NPC's view turns every frame, an unfrozen one's only as its
   behavior thinks** (every 100 ms, `nextBStateThink`): between thinks `NPC_Think`
@@ -1226,7 +1224,7 @@ and drawing such pipes some other way, would match no view held still.
 - **It is drawn from snapshot to snapshot**, as its turns are; what looks at it and
   its shadow follow it.
 
-## 2026-10-27: How walking NPCs move their legs (decided by Claude, pending review)
+## 2026-10-27: How walking NPCs move their legs (decided by Claude)
 
 - **The command picks the animation**: each think's steering also gives the NPC a
   command (`STEER::DeActivate`: `forwardmove` and `rightmove`, the move direction
@@ -1252,7 +1250,7 @@ and drawing such pipes some other way, would match no view held still.
   modelled, t1_sour_intro_walking scores worse walking (2.02) than sliding in the
   stance (1.82): the strides match the original's, the positions do not.
 
-## 2026-10-28: How NPCs find their way by the nav graph (decided by Claude, pending review)
+## 2026-10-28: How NPCs find their way by the nav graph (decided by Claude)
 
 - **Found: the trace that clears a path does not clear it for that think.**
   `STEER::SafeToGoTo` returns false even when its trace (every 1.5 s) is clear: it
@@ -1296,7 +1294,7 @@ and drawing such pipes some other way, would match no view held still.
   walkers (by entity number), so they get its navgoal a frame after ours, where
   runners update first (2026-10-16). Entity numbers are not modelled yet.
 
-## 2026-10-28: Runners and NPCs update by entity number (decided by Claude, pending review)
+## 2026-10-28: Runners and NPCs update by entity number (decided by Claude)
 
 - **Replaces "script runners update before NPCs" (2026-10-16).** Each frame updates
   the runners and NPCs by entity number, as `G_RunFrame` does; movers still update
@@ -1335,7 +1333,7 @@ and drawing such pipes some other way, would match no view held still.
   still simulated a frame early (the voice line), and the new capture shows it.
   Drawn 50 ms earlier it scores 0.08.
 
-## 2026-10-29: Walks play as fast as their NPC moves (decided by Claude, pending review)
+## 2026-10-29: Walks play as fast as their NPC moves (decided by Claude)
 
 - **A walk or run plays at the speed its NPC moves** (`g_noFootSlide`, on by
   default): `PM_SetAnimFinal` scales the animation's own speed by the last
@@ -1371,7 +1369,7 @@ and drawing such pipes some other way, would match no view held still.
   Kyle from 3400 and moves at an angle to where she faces: cgame turns the legs
   toward the move (`CG_G2PlayerAngles`), which is not modelled.
 
-## 2026-10-29: Legs turn toward the move (decided by Claude, pending review)
+## 2026-10-29: Legs turn toward the move (decided by Claude)
 
 - **The legs face where the NPC moves, within 60 degrees of where it faces**
   (`CG_PlayerLegsYawFromMovement`, for every class but the gonk, interrogator and
@@ -1399,7 +1397,7 @@ and drawing such pipes some other way, would match no view held still.
   settled is not logged (the capture would need `renderInfo.legsYaw` traced, a
   GUI run).
 
-## 2026-10-30: Voice lines last as the original counts their MP3s (decided by Claude, pending review)
+## 2026-10-30: Voice lines last as the original counts their MP3s (decided by Claude)
 
 - **Found: the original counts one frame more in 2,142 of the 3,531 voice MP3s.**
   `C_MP3_GetUnpackedSize` decodes every frame, a leading Xing or Info frame too
@@ -1420,7 +1418,7 @@ and drawing such pipes some other way, would match no view held still.
 - academy3's Luke now walks at the trace's own frames (78 of them, 14,850 to
   18,700; `academy3s_luke_walks_as_in_the_original`), no longer a frame early.
 
-## 2026-10-30: How NPCs keep their paths and take stairs (decided by Claude, pending review)
+## 2026-10-30: How NPCs keep their paths and take stairs (decided by Claude)
 
 - **Traced scene: yavin2's intro** (Kyle and Rosh to kyleNav1 and roshNav1, 415
   units off, down a flight of stairs into the garden; `WALK=1`, 200 frames), over
@@ -1468,7 +1466,7 @@ and drawing such pipes some other way, would match no view held still.
   decimals), a frame later than the original: Kyle's navgoal is set a frame later
   here, when the voice line before it ends (that line's end is not traced).
 
-## 2026-10-30: Scripts put NPCs at tags (decided by Claude, pending review)
+## 2026-10-30: Scripts put NPCs at tags (decided by Claude)
 
 - **`SET_ORIGIN` puts an NPC there at once** (`Q3_Set`'s `G_SetOrigin`, not
   `Q3_SetOrigin`'s teleport: no extra unit up, no knockback time, its velocity kept),
@@ -1491,7 +1489,7 @@ and drawing such pipes some other way, would match no view held still.
   from capture to capture (2026-10-27). Our goal is set where the second capture
   sets it.
 
-## 2026-10-30: Invisible NPCs run their scripts, and the player is the female Jaden (decided by Claude, pending review)
+## 2026-10-30: Invisible NPCs run their scripts, and the player is the female Jaden (decided by Claude)
 
 - **Traced scene: academy2's intro** (`WALK=1`, three captures: to 66,000 ms, to
   80,000 ms, and once more to 80,000 with the original's signals logged), whose six
@@ -1529,7 +1527,7 @@ and drawing such pipes some other way, would match no view held still.
   (80,000 ms) look north up the classroom; `npc_luke2` now stands where the
   reference has him.
 
-## 2026-10-30: Other NPCs in Pmove's traces (decided by Claude, pending review)
+## 2026-10-30: Other NPCs in Pmove's traces (decided by Claude)
 
 - **`Pmove`'s traces meet the other NPCs' boxes** (`pm->trace`, `SV_Trace`): the
   ground trace, the slides and the steps, as steering's traces already did. A trace
@@ -1555,7 +1553,7 @@ and drawing such pipes some other way, would match no view held still.
   original's voice lines drift 100 ms more by the teleport (real time,
   2026-10-27); the test plays Kyle's third line 100 ms longer.
 
-## 2026-10-31: Walks break idles, and dual and staff styles stride longer (decided by Claude, pending review)
+## 2026-10-31: Walks break idles, and dual and staff styles stride longer (decided by Claude)
 
 - **A moving NPC breaks out of its idle** (`G_CheckClientIdle`, after `Pmove`):
   a velocity or a command that moves it clears the timers of the parts playing
@@ -1580,7 +1578,7 @@ and drawing such pipes some other way, would match no view held still.
   logs its clock at that frame alone, so where it drifts is not traced
   (`academy2s_students_stride_and_stop_as_in_the_original`).
 
-## 2026-11-16: Walk captures hold walkers where the client draws them (decided by Claude, pending review)
+## 2026-11-16: Walk captures hold walkers where the client draws them (decided by Claude)
 
 - **Found: t1_sour_intro_walking's stand-in was drawn a frame on in its reference,
   not wider-legged.** At full resolution her pose matches ours; her whole body and
@@ -1632,7 +1630,7 @@ and drawing such pipes some other way, would match no view held still.
   already waits for 5 idle minutes and stops a job on the owner's input, and Windows'
   last-input time counts input a job's own windows inject.
 
-## 2026-11-16: A patch pins the original's sound clock (decided by Claude, pending review)
+## 2026-11-16: A patch pins the original's sound clock (decided by Claude)
 
 - **Cause of the drift**: the original ends a voice line when its mixer has painted the
   last sample (`S_PaintChannels`, then `S_DoLipSynchs`), and the mixer's clock
